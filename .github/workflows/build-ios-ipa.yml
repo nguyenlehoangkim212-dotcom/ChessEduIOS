@@ -22,6 +22,12 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks
 
+      - name: Generate canonical Xcode project with XcodeGen
+        run: |
+          brew install xcodegen
+          rm -rf ChessEduIOS.xcodeproj
+          xcodegen generate
+
       - name: Build iOS 17 Release App (arm64)
         run: |
           xcodebuild \
