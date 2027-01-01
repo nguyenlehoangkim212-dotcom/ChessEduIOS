@@ -536,7 +536,7 @@ final class GameViewModel: ObservableObject {
 
     private func triggerNotificationHaptic(_ type: UINotificationFeedbackGenerator.FeedbackType) {
         guard hapticsEnabled else { return }
-        let generator = UINotificationFeedbackGenerator(type: type)
+        let generator = UINotificationFeedbackGenerator()
         generator.notificationOccurred(type)
     }
 }
