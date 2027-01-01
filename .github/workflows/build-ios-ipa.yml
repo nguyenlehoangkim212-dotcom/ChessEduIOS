@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-ipa:
     name: Compile & Package iPhone iOS 17 (.ipa)
@@ -14,12 +17,10 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Select Xcode 15.4+
+      - name: Show Xcode environment
         run: |
-          if [ -d "/Applications/Xcode_15.4.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
-          fi
           xcodebuild -version
+          xcodebuild -showsdks
 
       - name: Build iOS 17 Release App (arm64)
         run: |
@@ -33,6 +34,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
             clean build
 
       - name: Package ChessEduIOS-iOS17.ipa
@@ -50,3 +52,12 @@ jobs:
           name: ChessEduIOS-iOS17-ipa
           path: ChessEduIOS-iOS17.ipa
           retention-days: 90
+
+      - name: Publish Direct Download Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" ChessEduIOS-iOS17.ipa \
+            --title "Cờ Vua Trí Tuệ Lớp 6 — iOS 17 ($TAG)" \
+            --notes "File cài đặt .ipa chuẩn iPhone iOS 17 (ARM64) biên dịch tự động bằng Xcode trên macOS. Cài đặt lên iPhone qua Sideloadly / AltStore / SideStore bằng Apple ID miễn phí."
