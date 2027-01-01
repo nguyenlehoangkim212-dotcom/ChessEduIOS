@@ -1,0 +1,52 @@
+name: Build iOS 17 IPA (ChessEduIOS)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    name: Compile & Package iPhone iOS 17 (.ipa)
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 15.4+
+        run: |
+          if [ -d "/Applications/Xcode_15.4.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+          fi
+          xcodebuild -version
+
+      - name: Build iOS 17 Release App (arm64)
+        run: |
+          xcodebuild \
+            -project ChessEduIOS.xcodeproj \
+            -scheme ChessEduIOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package ChessEduIOS-iOS17.ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/ChessEduIOS.app build/ipa/Payload/
+          cd build/ipa
+          zip -r -9 ../../ChessEduIOS-iOS17.ipa Payload
+          cd ../..
+          ls -lh ChessEduIOS-iOS17.ipa
+
+      - name: Upload iOS 17 IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChessEduIOS-iOS17-ipa
+          path: ChessEduIOS-iOS17.ipa
+          retention-days: 90
